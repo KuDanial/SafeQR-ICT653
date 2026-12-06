@@ -14,7 +14,8 @@
   - In **Elderly Mode**, navigation automatically simplifies down to `[HOME]`, a **giant elevated circular Scan button** (`w-20 h-20 -top-6` in emerald-500/yellow), and a dedicated red `[HELP 997]` emergency dialer.
 - **Customer Dashboard (Modern Fintech Standards)**:
   - Top header with greeting, avatar status dot, SafeQR logo, interactive security notifications bell, and Elderly Mode toggle.
-  - Revolut/Wise gradient wallet card showing `RM 2,450.80` DuitNow balance with active SafeQR anti-tamper badge.
+  - Revolut/Wise gradient wallet card showing the `RM 2,450.80` SafeQR Wallet balance, **Top Up** and **Link Bank** buttons, and the linked bank account.
+  - Wallet funding (`WalletScreens.jsx`): link a bank account (choose bank, consent with MyKad name match, approve in the bank app, linked) and top up the wallet (amount RM 10 to RM 5,000, choose source bank, processing, success with spoken confirmation). Top ups appear in History, linked banks appear in Profile, and the payment screen asks the user to top up first when the balance is too low.
   - Scenario selector formatted as sleek pill-toggle buttons (*Authentic Stall* vs *Sticker Scam*).
   - 4-icon quick security tools grid (*Report Scam*, *History*, *Verify SSM*, *Help 997*).
 - **Core Scam Prevention Engines**:
@@ -27,7 +28,7 @@
   - Anti-Fake Screenshot Receipt Verification Checker.
   - Admin approval queues with instant status updates.
 - **Design Specifications & Exports**:
-  - Native FigCraft design file at `Untitled.figcraft`: 30 editable frames generated from the live app (named after report Figures 2.11 to 2.27), 106 click hotspots, timed auto-advance on Scanning, Processing and Payment Alert, and 4 flows (Login, Customer, Merchant, Admin).
+  - Native FigCraft design file at `Untitled.figcraft`: 38 editable frames generated from the live app (named after report Figures 2.11 to 2.29, with 2.28 Link Bank and 2.29 Top Up), 127 click hotspots, timed auto-advance on Scanning, Processing, Bank Approval, Top Up Processing and Payment Alert, and 5 flows (Login, Customer, Link Bank and Top Up, Merchant, Admin).
   - Composite visual render at `preview_figcraft.png`.
 - **Pre-Commit Audit**:
   - Passed `npm run build` with zero errors.

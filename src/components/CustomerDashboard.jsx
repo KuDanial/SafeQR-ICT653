@@ -25,9 +25,11 @@ import {
   Search,
   Check,
   ExternalLink,
-  History
+  History,
+  Landmark
 } from 'lucide-react';
 import { speakConfirmation } from '../utils/audio';
+import WalletScreens, { BankBadge, bankById } from './WalletScreens';
 
 export default function CustomerDashboard({
   merchants,
@@ -85,6 +87,36 @@ export default function CustomerDashboard({
 
   // Mock balance
   const [walletBalance, setWalletBalance] = useState(2450.80);
+
+  // Wallet funding: linked bank accounts and top ups
+  const [walletView, setWalletView] = useState(null); // null | link_select | link_consent | link_processing | link_success | topup | topup_processing | topup_success
+  const [linkedBanks, setLinkedBanks] = useState([{ bankId: 'maybank', masked: '•• 4912' }]);
+  const [pendingBankId, setPendingBankId] = useState(null);
+  const [lastTopUp, setLastTopUp] = useState(null);
+  const [topUpHistory, setTopUpHistory] = useState([]);
+
+  const handleConfirmLink = () => {
+    const bankId = pendingBankId;
+    setWalletView('link_processing');
+    setTimeout(() => {
+      const masked = `•• ${Math.floor(1000 + Math.random() * 9000)}`;
+      setLinkedBanks(prev => (prev.some(b => b.bankId === bankId) ? prev : [...prev, { bankId, masked }]));
+      setWalletView('link_success');
+      showToast(`🏦 ${bankById(bankId).name} linked to your SafeQR Wallet.`);
+    }, 1800);
+  };
+
+  const handleConfirmTopUp = ({ amount, bankId }) => {
+    const ref = `SQT-${Date.now().toString().slice(-6)}`;
+    setLastTopUp({ amount, bankId, ref });
+    setWalletView('topup_processing');
+    setTimeout(() => {
+      setWalletBalance(prev => prev + amount);
+      setTopUpHistory(prev => [{ amount, bankId, ref, time: 'Just now' }, ...prev]);
+      setWalletView('topup_success');
+      speakConfirmation(`Top up successful. ${Math.round(amount)} Ringgit added to your SafeQR Wallet.`);
+    }, 1500);
+  };
 
   // Handle Scanning Simulation
   const handleStartScan = (scenario = null) => {
@@ -192,6 +224,26 @@ export default function CustomerDashboard({
       showToast('Standard view restored.');
     }
   };
+
+  /* =====================================================================
+     RENDER: WALLET FUNDING (Link Bank / Top Up)
+     ===================================================================== */
+  if (walletView) {
+    return (
+      <WalletScreens
+        view={walletView}
+        setView={setWalletView}
+        linkedBanks={linkedBanks}
+        pendingBankId={pendingBankId}
+        setPendingBankId={setPendingBankId}
+        onConfirmLink={handleConfirmLink}
+        onConfirmTopUp={handleConfirmTopUp}
+        walletBalance={walletBalance}
+        lastTopUp={lastTopUp}
+        elderlyMode={elderlyMode}
+      />
+    );
+  }
 
   /* =====================================================================
      RENDER: PAYMENT SUCCESS VIEW (Modal / Screen)
@@ -426,6 +478,22 @@ export default function CustomerDashboard({
 
         {/* Action Button */}
         <div className="mt-4 space-y-2">
+          {(parseFloat(paymentAmount) || 0) > walletBalance ? (
+            <>
+              <div className="bg-amber-50 border border-amber-300 rounded-2xl p-2.5 text-[11px] text-amber-950 font-semibold text-center">
+                Not enough balance. Your SafeQR Wallet has RM {walletBalance.toFixed(2)}.
+              </div>
+              <button
+                onClick={() => setWalletView('topup')}
+                className={`w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-2xl shadow-lg flex items-center justify-center gap-2 active:scale-95 transition-all ${
+                  elderlyMode ? 'py-5 text-2xl' : 'py-3.5 text-base'
+                }`}
+              >
+                <Plus className="w-4 h-4" />
+                <span>Top Up Wallet First</span>
+              </button>
+            </>
+          ) : (
           <button
             onClick={handleExecutePayment}
             className={`w-full bg-[#16205b] hover:bg-[#1f2d7d] text-white font-bold rounded-2xl shadow-lg shadow-blue-900/20 flex items-center justify-center gap-2 active:scale-95 transition-all ${
@@ -435,6 +503,7 @@ export default function CustomerDashboard({
             <Lock className="w-4 h-4" />
             <span>Pay RM {paymentAmount}</span>
           </button>
+          )}
 
           <button
             onClick={() => setScanStep('idle')}
@@ -682,7 +751,7 @@ export default function CustomerDashboard({
               </div>
 
               <div className="text-[11px] text-blue-200 font-semibold uppercase tracking-wider mb-1">
-                DuitNow Linked Account
+                SafeQR Wallet Balance
               </div>
 
               <div className="flex items-baseline gap-1.5 mb-3">
@@ -692,12 +761,32 @@ export default function CustomerDashboard({
                 </span>
               </div>
 
+              {/* Wallet funding actions */}
+              <div className="grid grid-cols-2 gap-2 mb-3">
+                <button
+                  onClick={() => setWalletView('topup')}
+                  className="flex items-center justify-center gap-1.5 bg-white text-[#16205b] rounded-2xl py-2 text-xs font-black shadow-sm active:scale-95 transition-all"
+                >
+                  <Plus className="w-4 h-4" /> Top Up
+                </button>
+                <button
+                  onClick={() => setWalletView('link_select')}
+                  className="flex items-center justify-center gap-1.5 bg-white/15 border border-white/25 text-white rounded-2xl py-2 text-xs font-bold active:scale-95 transition-all"
+                >
+                  <Landmark className="w-4 h-4" /> Link Bank
+                </button>
+              </div>
+
               {/* Security Status Pill */}
               <div className="pt-2.5 border-t border-white/15 flex items-center justify-between text-xs text-blue-100 font-medium">
                 <span className="flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-teal-300" /> Anti-Tamper Check On
                 </span>
-                <span className="text-[10px] text-blue-200/80 font-mono">Maybank •• 4912</span>
+                <span className="text-[10px] text-blue-200/80 font-mono">
+                  {linkedBanks.length > 0
+                    ? `${bankById(linkedBanks[0].bankId).name} ${linkedBanks[0].masked}${linkedBanks.length > 1 ? ` +${linkedBanks.length - 1}` : ''}`
+                    : 'No bank linked'}
+                </span>
               </div>
             </div>
 
@@ -877,6 +966,21 @@ export default function CustomerDashboard({
             </div>
 
             <div className="space-y-2">
+              {topUpHistory.map((t) => (
+                <div key={t.ref} className="bg-white border border-emerald-200 p-3 rounded-2xl flex items-center justify-between shadow-2xs">
+                  <div className="flex items-center gap-2.5">
+                    <BankBadge bankId={t.bankId} size="w-8 h-8 text-[10px]" />
+                    <div>
+                      <span className="text-xs font-bold text-slate-900 block">Top Up from {bankById(t.bankId).name}</span>
+                      <span className="text-[10px] text-slate-500">{t.time} • {t.ref}</span>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-xs font-black text-emerald-700 block">+RM {t.amount.toFixed(2)}</span>
+                    <span className="text-[9px] text-emerald-700 font-bold">Wallet Top Up ✅</span>
+                  </div>
+                </div>
+              ))}
               {[
                 { name: 'Kedai Makan Ali', cat: 'F&B', amt: '15.00', time: 'Today, 12:30 PM', status: 'Voice Confirmed ✅' },
                 { name: 'Warung Kopi Tok Wan', cat: 'Beverage', amt: '6.50', time: 'Yesterday, 3:15 PM', status: 'Voice Confirmed ✅' },
@@ -948,11 +1052,24 @@ export default function CustomerDashboard({
               <h3 className="font-black text-slate-900 text-base">Ahmad Faiz</h3>
               <p className="text-xs text-slate-500">MyKad: ••••-••-5821 • Verified SafeQR ID</p>
 
-              <div className="mt-3 pt-3 border-t border-slate-100 text-left text-xs">
-                <div className="bg-slate-50 p-2.5 rounded-xl flex items-center justify-between">
-                  <span className="text-slate-500 font-medium text-[11px]">DuitNow Linked Bank</span>
-                  <span className="text-[#16205b] font-bold">Maybank Active ✅</span>
-                </div>
+              <div className="mt-3 pt-3 border-t border-slate-100 text-left text-xs space-y-1.5">
+                <span className="text-slate-500 font-bold text-[11px] uppercase tracking-wider block">Linked Bank Accounts</span>
+                {linkedBanks.map(b => (
+                  <div key={b.bankId} className="bg-slate-50 p-2.5 rounded-xl flex items-center gap-2.5">
+                    <BankBadge bankId={b.bankId} size="w-8 h-8 text-[10px]" />
+                    <div className="flex-1">
+                      <span className="text-slate-900 font-bold block">{bankById(b.bankId).name}</span>
+                      <span className="text-[10px] text-slate-500 font-mono">Savings {b.masked}</span>
+                    </div>
+                    <span className="text-emerald-700 font-bold text-[10px]">Active ✅</span>
+                  </div>
+                ))}
+                <button
+                  onClick={() => setWalletView('link_select')}
+                  className="w-full flex items-center justify-center gap-1.5 py-2 rounded-xl border border-dashed border-slate-300 text-[#16205b] font-bold hover:bg-slate-50"
+                >
+                  <Landmark className="w-3.5 h-3.5" /> Link Another Bank
+                </button>
               </div>
             </div>
 
