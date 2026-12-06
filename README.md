@@ -110,6 +110,7 @@ Use the top ribbon in the prototype to toggle between personas:
 | :--- | :--- | :--- |
 | **1** | **🔑 Auth** | Sign in screen featuring the official **SafeQR Secure Scanner** logo and role selector. |
 | **2** | **👤 Customer** | • Tap **"Simulate Scan QR Code"** (or the elevated center **SCAN** button on the bottom navigation bar).<br>• View the laser sweep animation and the verified merchant card for *Kedai Makan Ali*.<br>• Tap **"Pay RM 15.00"** — listen to the **Web Speech API** speak the confirmation out loud and observe the green checkmark.<br>• Tap **Replay Voice** to demonstrate the audio again. |
+| **2b** | **🏦 Wallet** | • On the Customer home card, tap **"Link Bank"**, pick a bank (e.g. CIMB), check the consent screen and tap **"Approve in CIMB OCTO app"**.<br>• Tap **"Top Up Now"**, choose RM 100 and the bank, then **"Top Up RM 100.00"**. The balance goes up and the top up shows in History.<br>• Enter an amount higher than the balance on the payment screen to see the **"Top Up Wallet First"** prompt. |
 | **3** | **🚨 Scam Demo** | • On the Customer dashboard, switch the Scenario tab to **"🚨 Sticker Scam"**.<br>• Tap the center **SCAN** button.<br>• Observe the red warning: *QR Sticker Tamper Detected* alerting to mule account *SYNDICATE TRADING ENT*.<br>• Click **"Report This Fake QR Sticker to PDRM / Admin"** — hear the dispatch audio and view the case reference `#NSRC-997-XXXX`. |
 | **4** | **👴 Elderly Mode** | • Click **"Elderly Mode"** in the top-right.<br>• Show the high-contrast layout, enlarged fonts, and the simplified 3-button floating navigation bar.<br>• Tap **"HELP 997"** to demonstrate the direct NSRC hotline dialog. |
 | **5** | **🏪 Merchant** | • Switch to **Merchant Mode**.<br>• Click **"Simulate Incoming Payment (RM 15.00)"**.<br>• Listen to the audible double-tone chime and spoken announcement.<br>• Show the **Anti-Fake Screenshot Checker** where reference numbers can be validated against the authentic ledger. |
@@ -142,6 +143,7 @@ SafeQR/
 │   │   ├── PhoneContainer.jsx   # Mobile frame shell & top demo control ribbon
 │   │   ├── AuthScreen.jsx       # Login & persona switcher
 │   │   ├── CustomerDashboard.jsx# Customer UI, scanner, floating nav, voice confirmation
+│   │   ├── WalletScreens.jsx    # Link bank account and wallet top up screens
 │   │   ├── MerchantDashboard.jsx# Merchant live ledger & fake screenshot checker
 │   │   └── AdminDashboard.jsx   # Admin verification & scam resolution queue
 │   ├── data/
@@ -154,7 +156,7 @@ SafeQR/
 ├── .agents/
 │   └── mcp_config.json          # FigCraft MCP automation config
 ├── Untitled.figcraft            # Native FigCraft UI canvas
-├── preview_figcraft.png         # Composite render of all 30 prototype frames
+├── preview_figcraft.png         # Composite render of all 38 prototype frames
 ├── handoff.md                   # Development milestone log
 ├── package.json                 # Project dependencies & scripts
 ├── tailwind.config.js           # Tailwind theme configuration
